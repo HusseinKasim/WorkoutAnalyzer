@@ -8,7 +8,7 @@ An object detection AI project that uses the YOLO26 model and OpenCV to analyze 
 
 ## Features
 - Real-time pose estimation using a webcam
-- Bounding keypoints for detected objects
+- Keypoints for detected objects
 - Live FPS counter
 - Automatic hardware selection: CUDA if GPU is available, CPU if not
 
