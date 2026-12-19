@@ -12,6 +12,7 @@ An object detection AI project that uses the YOLO26 model and OpenCV to analyze 
 - Live FPS counter
 - Automatic hardware selection: CUDA if GPU is available, CPU if not
 - Exercise detection
+- Rep counter
 
 ## Exercises
 The implemented exercises are:
