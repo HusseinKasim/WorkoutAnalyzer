@@ -1,12 +1,13 @@
 import cv2
 from ultralytics import YOLO
 import torch
-import exercises
+import exercises.bicep_curls as bicep_curls
 
 # Use YOLO26x model
 MODEL="yolo26x-pose.pt"
 
 rep_counter = 0
+state = "UP"
 
 # Load a COCO-pretrained object detection model
 model = YOLO(MODEL)
@@ -19,7 +20,7 @@ def get_device():
     return "cpu"
 
 # Build CV window
-def build_cv_window(results):
+def build_cv_window(results, rep_counter):
     # Disply class label, box, and confidence scores on frame
     annotated_frame = results[0].plot(boxes=False)
 
@@ -28,8 +29,9 @@ def build_cv_window(results):
     fps = 1000/total_inference_time
 
     # Show frame
-    cv2.putText(annotated_frame, "FPS: " + f"{fps:.1f}", (0,30), cv2.FONT_HERSHEY_SIMPLEX, fontScale=1, color=(255,255,255), thickness=2)
-    cv2.putText(annotated_frame, "Device: " + f'{"GPU" if DEVICE==0 else "CPU"}', (180,30), cv2.FONT_HERSHEY_SIMPLEX, fontScale=1, color=(255,255,255), thickness=2)
+    cv2.putText(annotated_frame, "FPS: " + f"{fps:.1f}", (420,450), cv2.FONT_HERSHEY_SIMPLEX, fontScale=0.5, color=(255,0,0), thickness=2)
+    cv2.putText(annotated_frame, "Device: " + f'{"GPU" if DEVICE==0 else "CPU"}', (520,450), cv2.FONT_HERSHEY_SIMPLEX, fontScale=0.5, color=(255,0,0), thickness=2)
+    cv2.putText(annotated_frame, "Reps: " + f'{rep_counter}', (0,30), cv2.FONT_HERSHEY_SIMPLEX, fontScale=1, color=(255,0,0), thickness=2)
     cv2.imshow("Webcam Stream", annotated_frame)
 
 try:
@@ -50,11 +52,13 @@ try:
             break
 
         # Inference on webcam feed
-        results = model.predict(frame, device=DEVICE, conf=0.50, verbose=False)
+        results = model.predict(frame, device=DEVICE, conf=0.80, verbose=False)
 
         for result in results:
             # Calculate squats angles
-            left_joint_angle, right_joint_angle = exercises.get_squats(result)
+            left_joint_angle, right_joint_angle = bicep_curls.get_bicep_curls(result)
+
+        state, rep_counter = bicep_curls.calc_bicep_curl_reps(left_joint_angle, right_joint_angle, state, rep_counter)
 
         # Build the CV window
         build_cv_window(results, rep_counter)
